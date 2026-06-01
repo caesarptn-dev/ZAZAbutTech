@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAZA but Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --aero-bg: #1a2a3a;
+    --aero-glass: rgba(255,255,255,0.08);
+    --aero-glass-border: rgba(255,255,255,0.18);
+    --aero-glass-hover: rgba(255,255,255,0.14);
+    --aero-blue: #00aaff;
+    --aero-blue-light: #66ccff;
+    --aero-blue-glow: rgba(0,170,255,0.35);
+    --aero-accent: #0078d7;
+    --aero-text: #e8f4ff;
+    --aero-muted: #8ab4cc;
+    --nav-height: 52px;
+    --font: 'Pixelify Sans', 'VT323', monospace;
+    --font-body: 'VT323', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    color: var(--aero-text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BLACK HOLE CANVAS ─── */
+  #bh-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-height);
+    background: rgba(10,25,45,0.72);
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    border-bottom: 1px solid rgba(0,170,255,0.22);
+    display: flex; align-items: center;
+    padding: 0 32px;
+    gap: 4px;
+  }
+
+  .nav-logo {
+    font-family: 'Pixelify Sans', monospace;
+    font-size: 18px; font-weight: 700;
+    color: var(--aero-blue-light);
+    letter-spacing: 1px;
+    margin-right: 20px;
+    text-shadow: 0 0 14px rgba(0,170,255,0.6);
+    white-space: nowrap;
+  }
+
+  .nav-links { display: flex; gap: 2px; flex: 1; }
+
+  .nav-btn {
+    background: transparent;
+    border: none; cursor: pointer;
+    color: var(--aero-muted);
+    font-family: var(--font);
+    font-size: 13px; font-weight: 400;
+    padding: 6px 16px;
+    border-radius: 20px;
+    transition: all 0.18s;
+    position: relative;
+    letter-spacing: 0.3px;
+  }
+  .nav-btn:hover {
+    background: rgba(0,170,255,0.12);
+    color: var(--aero-text);
+  }
+  .nav-btn.active {
+    background: rgba(0,120,215,0.22);
+    color: var(--aero-blue-light);
+    border: 1px solid rgba(0,170,255,0.3);
+  }
+  .nav-btn.active::after {
+    content: '';
+    position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+    width: 30px; height: 2px;
+    background: var(--aero-blue);
+    border-radius: 2px 2px 0 0;
+    box-shadow: 0 0 8px var(--aero-blue);
+  }
+
+  /* ─── PAGES ─── */
+  .page { display: none; padding-top: var(--nav-height); min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ─── HOME ─── */
+  #home {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding-top: var(--nav-height);
+    text-align: center;
+    position: relative;
+  }
+  #home.active { display: flex; }
+
+  .home-glow-ring {
+    position: absolute;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,170,255,0.1);
+    box-shadow: 0 0 60px rgba(0,120,215,0.12), inset 0 0 60px rgba(0,120,215,0.06);
+    animation: pulse-ring 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .home-glow-ring:nth-child(2) { width: 600px; height: 600px; animation-delay: 1s; opacity: 0.5; }
+  @keyframes pulse-ring {
+    0%,100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.04); opacity: 0.3; }
+  }
+
+  .win-logo-wrap {
+    position: relative; z-index: 2;
+    margin-bottom: 32px;
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  /* Windows 8.1 logo SVG */
+  .win81-logo { width: 130px; height: 130px; filter: drop-shadow(0 0 24px rgba(0,120,215,0.7)); }
+
+  .home-title {
+    font-family: 'Pixelify Sans', monospace;
+    font-size: 52px; font-weight: 700;
+    color: #fff;
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px rgba(0,170,255,0.5);
+    position: relative; z-index: 2;
+    line-height: 1;
+  }
+  .home-title span { color: var(--aero-blue); }
+
+  .home-sub {
+    font-size: 15px; color: var(--aero-muted);
+    margin-top: 12px; letter-spacing: 1.5px;
+    text-transform: uppercase;
+    position: relative; z-index: 2;
+  }
+
+  .home-desc {
+    margin-top: 28px; max-width: 480px;
+    font-size: 14px; line-height: 1.7;
+    color: rgba(200,225,245,0.7);
+    position: relative; z-index: 2;
+  }
+
+  .home-btns {
+    display: flex; gap: 12px; margin-top: 36px;
+    position: relative; z-index: 2;
+  }
+  .aero-btn {
+    padding: 10px 28px;
+    border-radius: 20px;
+    font-family: var(--font); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(0,170,255,0.4);
+    background: linear-gradient(180deg, rgba(0,130,220,0.3) 0%, rgba(0,80,160,0.3) 100%);
+    color: var(--aero-blue-light);
+    backdrop-filter: blur(6px);
+  }
+  .aero-btn:hover {
+    background: linear-gradient(180deg, rgba(0,150,240,0.45) 0%, rgba(0,100,190,0.45) 100%);
+    border-color: rgba(0,200,255,0.6);
+    box-shadow: 0 0 16px rgba(0,170,255,0.3);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .aero-btn.secondary {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.15);
+    color: var(--aero-muted);
+  }
+  .aero-btn.secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: var(--aero-text);
+    box-shadow: none;
+  }
+
+  /* ─── SECTION WRAPPER ─── */
+  .section-wrap { padding: 48px 40px 60px; max-width: 1100px; margin: 0 auto; }
+
+  .section-title {
+    font-family: 'Pixelify Sans', monospace;
+    font-size: 28px; font-weight: 700;
+    color: var(--aero-blue-light);
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block; width: 4px; height: 28px;
+    background: linear-gradient(180deg, var(--aero-blue), transparent);
+    border-radius: 2px;
+  }
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(0,170,255,0.4), transparent);
+    margin-bottom: 32px;
+  }
+
+  /* ─── VIDEOS ─── */
+  .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+
+  .video-card {
+    background: var(--aero-glass);
+    border: 1px solid var(--aero-glass-border);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.22s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    backdrop-filter: blur(8px);
+  }
+  .video-card:hover {
+    background: var(--aero-glass-hover);
+    border-color: rgba(0,170,255,0.4);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,120,215,0.25);
+  }
+  .video-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    object-fit: cover; display: block;
+    background: rgba(0,30,60,0.5);
+  }
+  .video-info { padding: 12px 14px 14px; }
+  .video-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--aero-text); line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .video-channel { font-size: 11px; color: var(--aero-muted); }
+
+  /* ─── DOWNLOAD ─── */
+  .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+  .dl-card {
+    background: var(--aero-glass);
+    border: 1px solid var(--aero-glass-border);
+    border-radius: 18px;
+    padding: 22px 24px;
+    display: flex; align-items: center; gap: 16px;
+    transition: all 0.2s; backdrop-filter: blur(8px);
+  }
+  .dl-card:hover {
+    background: var(--aero-glass-hover);
+    border-color: rgba(0,170,255,0.4);
+    box-shadow: 0 4px 20px rgba(0,120,215,0.2);
+  }
+  .dl-info { flex: 1; }
+  .dl-name { font-size: 14px; font-weight: 600; color: var(--aero-text); margin-bottom: 4px; }
+  .dl-desc { font-size: 11px; color: var(--aero-muted); }
+  .dl-btn {
+    padding: 8px 20px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(0,130,220,0.35) 0%, rgba(0,80,160,0.35) 100%);
+    border: 1px solid rgba(0,170,255,0.35);
+    color: var(--aero-blue-light); font-size: 12px;
+    font-family: var(--font); font-weight: 600;
+    cursor: pointer; transition: all 0.18s; white-space: nowrap;
+    text-decoration: none; display: inline-block;
+  }
+  .dl-btn:hover {
+    background: linear-gradient(180deg, rgba(0,150,240,0.5) 0%, rgba(0,100,190,0.5) 100%);
+    color: #fff; box-shadow: 0 0 12px rgba(0,170,255,0.3);
+  }
+
+  /* ─── CREDIT ─── */
+  .credit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .credit-card {
+    background: var(--aero-glass);
+    border: 1px solid var(--aero-glass-border);
+    border-radius: 18px; padding: 22px 20px;
+    text-align: center; backdrop-filter: blur(8px);
+    transition: all 0.2s;
+  }
+  .credit-card:hover {
+    background: var(--aero-glass-hover);
+    border-color: rgba(0,170,255,0.4);
+    transform: translateY(-2px);
+  }
+  .credit-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(0,120,215,0.4), rgba(0,60,120,0.4));
+    border: 2px solid rgba(0,170,255,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin: 0 auto 12px;
+    color: var(--aero-blue-light);
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  }
+  .credit-name { font-size: 15px; font-weight: 700; color: var(--aero-text); margin-bottom: 4px; }
+  .credit-role { font-size: 12px; color: var(--aero-blue); margin-bottom: 8px; letter-spacing: 0.5px; }
+  .credit-desc { font-size: 12px; color: var(--aero-muted); line-height: 1.5; }
+  .credit-handle { font-size: 11px; color: rgba(0,170,255,0.6); margin-top: 8px; font-family: monospace; }
+
+  /* ─── ABOUT ─── */
+  .about-glass {
+    background: var(--aero-glass);
+    border: 1px solid var(--aero-glass-border);
+    border-radius: 18px; padding: 32px 36px;
+    backdrop-filter: blur(12px); max-width: 720px;
+    margin-bottom: 24px;
+  }
+  .about-glass h3 {
+    font-family: 'Pixelify Sans', monospace;
+    font-size: 18px; font-weight: 700;
+    color: var(--aero-blue-light); margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .about-glass p { font-size: 14px; line-height: 1.8; color: rgba(200,225,245,0.85); }
+  .about-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tag {
+    padding: 4px 12px; border-radius: 3px;
+    background: rgba(0,120,215,0.18); border: 1px solid rgba(0,170,255,0.25);
+    font-size: 11px; color: var(--aero-blue-light); letter-spacing: 0.5px;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,120,215,0.5); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,170,255,0.7); }
+
+  /* ─── LAYERING ─── */
+  nav, .page, #home { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<canvas id="bh-canvas"></canvas>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">⊞ ZAZA but Tech</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showPage('videos')">Videos</button>
+    <button class="nav-btn" onclick="showPage('download')">Download</button>
+    <button class="nav-btn" onclick="showPage('credit')">Credit</button>
+    <button class="nav-btn" onclick="showPage('about')">About</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="home-glow-ring"></div>
+  <div class="home-glow-ring"></div>
+
+  <div class="win-logo-wrap">
+    <!-- Windows 8.1 Logo SVG -->
+    <svg class="win81-logo" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#00b4ff"/>
+          <stop offset="100%" stop-color="#0078d7"/>
+        </linearGradient>
+        <linearGradient id="wg2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#00d4ff"/>
+          <stop offset="100%" stop-color="#0099e0"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#glow)">
+        <!-- Top-left pane -->
+        <rect x="8" y="8" width="54" height="54" rx="3" fill="url(#wg1)" opacity="0.95"/>
+        <!-- Top-right pane -->
+        <rect x="68" y="8" width="54" height="54" rx="3" fill="url(#wg1)" opacity="0.85"/>
+        <!-- Bottom-left pane -->
+        <rect x="8" y="68" width="54" height="54" rx="3" fill="url(#wg2)" opacity="0.85"/>
+        <!-- Bottom-right pane -->
+        <rect x="68" y="68" width="54" height="54" rx="3" fill="url(#wg2)" opacity="0.75"/>
+      </g>
+      <!-- Subtle shine overlay -->
+      <rect x="8" y="8" width="114" height="55" rx="3" fill="rgba(255,255,255,0.08)"/>
+    </svg>
+  </div>
+
+  <div class="home-title">ZAZA<span>but</span>Tech</div>
+  <div class="home-sub">Tech · Windows · Mobile · Linux · More</div>
+  <div class="home-desc">
+    A tech channel exploring Windows Phone, Android, iOS, Linux, Windows, macOS and beyond.
+    Tutorials, guides, and deep dives into the world of technology.
+  </div>
+  <div class="home-btns">
+    <button class="aero-btn" onclick="showPage('videos')">▶ Watch Videos</button>
+    <button class="aero-btn secondary" onclick="showPage('download')">⬇ Downloads</button>
+  </div>
+</div>
+
+<!-- VIDEOS -->
+<div id="videos" class="page">
+  <div class="section-wrap">
+    <div class="section-title">Videos</div>
+    <div class="section-divider"></div>
+    <div class="video-grid" id="video-grid">
+
+      <!-- Video: kdx7FGkOSDQ -->
+      <a class="video-card" href="https://youtu.be/kdx7FGkOSDQ" target="_blank" rel="noopener">
+        <img class="video-thumb"
+          src="https://img.youtube.com/vi/kdx7FGkOSDQ/mqdefault.jpg"
+          alt="ZAZA but Tech video thumbnail"
+          onerror="this.style.background='rgba(0,30,60,0.8)';this.style.height='158px'">
+        <div class="video-info">
+          <div class="video-title">ZAZA but Tech — Watch on YouTube</div>
+          <div class="video-channel">@ZAZAbutTech</div>
+        </div>
+      </a>
+
+    </div>
+    <p style="margin-top:28px; font-size:13px; color:var(--aero-muted);">
+      More videos coming soon. Visit
+      <a href="https://www.youtube.com/@ZAZAbutTech/videos" target="_blank"
+         style="color:var(--aero-blue);text-decoration:none;">@ZAZAbutTech on YouTube</a>
+      for the full library.
+    </p>
+  </div>
+</div>
+
+<!-- DOWNLOAD -->
+<div id="download" class="page">
+  <div class="section-wrap">
+    <div class="section-title">Downloads</div>
+    <div class="section-divider"></div>
+    <div class="dl-grid">
+
+      <div class="dl-card">
+        <div class="dl-info">
+          <div class="dl-name">Windows RT Installer</div>
+          <div class="dl-desc">Install Windows RT on supported Lumia devices</div>
+        </div>
+        <a class="dl-btn" href="https://github.com/caesarptn-dev/Windows-RT-installer-for-Lumia-devices" target="_blank" rel="noopener">Download</a>
+      </div>
+
+      <div class="dl-card">
+        <div class="dl-info">
+          <div class="dl-name">Lumia Install Guide</div>
+          <div class="dl-desc">Step-by-step video guide for Lumia ARM devices</div>
+        </div>
+        <a class="dl-btn" href="https://www.youtube.com/@ZAZAbutTech/videos" target="_blank" rel="noopener">Watch</a>
+      </div>
+
+    </div>
+    <p style="margin-top:24px;font-size:12px;color:var(--aero-muted);">
+      ⚠ All downloads are provided as-is. Use at your own risk. Check video descriptions for latest links.
+    </p>
+  </div>
+</div>
+
+<!-- CREDIT -->
+<div id="credit" class="page">
+  <div class="section-wrap">
+    <div class="section-title">Credits</div>
+    <div class="section-divider"></div>
+    <div class="credit-grid">
+
+      <div class="credit-card">
+        <div class="credit-avatar">ZZ</div>
+        <div class="credit-name">ZAZA but Tech</div>
+        <div class="credit-role">Channel Creator & Host</div>
+        <div class="credit-desc">Tech content creator covering Windows Phone, Android, iOS, Linux and more.</div>
+        <div class="credit-handle">@ZAZAbutTech</div>
+      </div>
+
+      <div class="credit-card">
+        <div class="credit-avatar" style="font-size:14px;">CP</div>
+        <div class="credit-name">@caesarptn-dev</div>
+        <div class="credit-role">Website Creator</div>
+        <div class="credit-desc">Created this website and developed the Windows RT installer for Lumia devices.</div>
+        <div class="credit-handle">GitHub: caesarptn-dev</div>
+      </div>
+
+      <div class="credit-card">
+        <div class="credit-avatar">🌐</div>
+        <div class="credit-name">WOA Project</div>
+        <div class="credit-role">Windows on ARM Community</div>
+        <div class="credit-desc">The broader community making Windows on ARM possible on mobile hardware.</div>
+        <div class="credit-handle">windows-on-arm</div>
+      </div>
+
+      <div class="credit-card">
+        <div class="credit-avatar">🔧</div>
+        <div class="credit-name">Open Source Contributors</div>
+        <div class="credit-role">Tools & Drivers</div>
+        <div class="credit-desc">All developers who contributed drivers, patches, and tools for ARM device support.</div>
+        <div class="credit-handle">Various contributors</div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:32px; background:var(--aero-glass); border:1px solid var(--aero-glass-border); border-radius:18px; padding:20px 24px; backdrop-filter:blur(8px); max-width:640px;">
+      <p style="font-size:13px;color:var(--aero-muted);line-height:1.7;">
+        This website is a fan-made resource dedicated to ZAZA but Tech's content and community projects.
+        All trademarks belong to their respective owners. Windows® is a trademark of Microsoft Corporation.
+        Nokia Lumia devices are trademarks of Nokia/HMD Global.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="page">
+  <div class="section-wrap">
+    <div class="section-title">About</div>
+    <div class="section-divider"></div>
+
+    <div class="about-glass">
+      <h3>⊞ What is ZAZA but Tech?</h3>
+      <p>
+        ZAZA but Tech is a technology-focused YouTube channel covering a wide range of topics including
+        Windows Phone, Android, iOS, Linux, Windows desktop, macOS, and many more platforms.
+        The channel is dedicated to exploring the boundaries of what devices can do — especially
+        running modern operating systems on hardware that was never intended for them.
+      </p>
+    </div>
+
+    <div class="about-glass">
+      <h3>🪟 Windows ARM Focus</h3>
+      <p>
+        One of the channel's core areas is Windows on ARM — particularly running Windows 10/11 ARM32
+        and Windows RT on Nokia Lumia devices. Through detailed video guides and downloadable tools,
+        ZAZA but Tech has helped hundreds of users breathe new life into their old Lumia hardware.
+        Supported devices include the Lumia 520, 630, 640 XL, 1320, and 1520.
+      </p>
+      <div class="about-tags">
+        <span class="tag">Lumia 520</span>
+        <span class="tag">Lumia 630</span>
+        <span class="tag">Lumia 640 XL</span>
+        <span class="tag">Lumia 1320</span>
+        <span class="tag">Lumia 1520</span>
+        <span class="tag">Windows ARM32</span>
+        <span class="tag">Windows RT</span>
+        <span class="tag">WinPE ARM32</span>
+      </div>
+    </div>
+
+    <div class="about-glass">
+      <h3>🌐 About This Website</h3>
+      <p>
+        This website was created by <strong style="color:var(--aero-blue-light);">@caesarptn-dev</strong>
+        as a companion site for the ZAZA but Tech YouTube channel. It serves as a central hub for
+        video content, downloadable files, installation guides, and community information.
+        The site is built with a Windows Aero-inspired aesthetic — clean glass-morphism, deep blues,
+        and smooth animations — as a nod to the Windows era that inspired so much of the channel's content.
+      </p>
+    </div>
+
+    <div class="about-glass">
+      <h3>📡 Topics Covered</h3>
+      <div class="about-tags">
+        <span class="tag">Windows Phone</span>
+        <span class="tag">Android</span>
+        <span class="tag">iOS</span>
+        <span class="tag">Linux</span>
+        <span class="tag">macOS</span>
+        <span class="tag">Windows Desktop</span>
+        <span class="tag">ARM Devices</span>
+        <span class="tag">Custom ROMs</span>
+        <span class="tag">Hardware Mods</span>
+        <span class="tag">Tech Guides</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── BLACK HOLE CANVAS ──
+  const canvas = document.getElementById('bh-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Stars
+  const STARS = [];
+  for (let i = 0; i < 320; i++) {
+    STARS.push({
+      x: Math.random() * 2 - 1,
+      y: Math.random() * 2 - 1,
+      size: Math.random() * 1.4 + 0.3,
+      brightness: Math.random(),
+      twinkleSpeed: Math.random() * 0.02 + 0.005,
+      twinkleOffset: Math.random() * Math.PI * 2
+    });
+  }
+
+  // Accretion disk particles
+  const DISK = [];
+  for (let i = 0; i < 520; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const r = 0.13 + Math.pow(Math.random(), 0.6) * 0.22;
+    const speed = (0.004 + Math.random() * 0.006) * (Math.random() < 0.5 ? 1 : -1);
+    const heat = Math.random();
+    DISK.push({ angle, r, speed, heat, opacity: 0.3 + Math.random() * 0.7, size: Math.random() * 2.5 + 0.5 });
+  }
+
+  // Gravitational lensing arcs
+  const ARCS = [];
+  for (let i = 0; i < 3; i++) {
+    ARCS.push({
+      radiusOffset: i * 0.018,
+      opacity: 0.06 - i * 0.015,
+      segments: 120
+    });
+  }
+
+  let t = 0;
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    const cx = W * 0.5, cy = H * 0.5;
+    const scale = Math.min(W, H);
+    const bhR = scale * 0.09; // black hole radius
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Deep space background
+    const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, scale * 0.8);
+    bg.addColorStop(0, '#000005');
+    bg.addColorStop(0.4, '#000008');
+    bg.addColorStop(1, '#000000');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw stars
+    for (const s of STARS) {
+      const sx = cx + s.x * scale * 0.6;
+      const sy = cy + s.y * scale * 0.6;
+      const twinkle = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.twinkleSpeed * 60 + s.twinkleOffset));
+      // Gravitational distortion — stars near BH get pulled
+      const dx = sx - cx, dy = sy - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const pull = dist > bhR * 2.5 ? 1 : dist / (bhR * 2.5);
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.size * pull, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(210,230,255,${twinkle * s.brightness * pull})`;
+      ctx.fill();
+    }
+
+    // Outer glow / photon sphere
+    const pgGrad = ctx.createRadialGradient(cx, cy, bhR * 0.95, cx, cy, bhR * 2.8);
+    pgGrad.addColorStop(0, 'rgba(255,140,20,0.0)');
+    pgGrad.addColorStop(0.15, 'rgba(255,100,0,0.12)');
+    pgGrad.addColorStop(0.35, 'rgba(255,60,0,0.06)');
+    pgGrad.addColorStop(0.6, 'rgba(100,40,200,0.04)');
+    pgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = pgGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, bhR * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Accretion disk
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, 0.28); // flatten to ellipse
+    for (const p of DISK) {
+      p.angle += p.speed;
+      const px = Math.cos(p.angle) * p.r * scale;
+      const py = Math.sin(p.angle) * p.r * scale;
+      const distFromCenter = Math.sqrt(px * px + (py / 0.28) * (py / 0.28));
+      if (distFromCenter < bhR * 0.98) continue; // behind event horizon
+
+      // Color: inner = white-blue, mid = orange, outer = red-purple
+      let r, g, b;
+      const heat = p.heat;
+      if (heat > 0.7) { r = 255; g = 220; b = 180; }
+      else if (heat > 0.4) { r = 255; g = 120; b = 30; }
+      else { r = 200; g = 50; b = 120; }
+
+      ctx.beginPath();
+      ctx.arc(px, py, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${r},${g},${b},${p.opacity * 0.75})`;
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Lensing rings
+    for (const arc of ARCS) {
+      const rLens = bhR * (1.08 + arc.radiusOffset);
+      const grad = ctx.createRadialGradient(cx, cy, rLens * 0.95, cx, cy, rLens * 1.1);
+      grad.addColorStop(0, `rgba(255,180,80,${arc.opacity})`);
+      grad.addColorStop(0.5, `rgba(255,220,120,${arc.opacity * 1.5})`);
+      grad.addColorStop(1, `rgba(255,100,30,0)`);
+      ctx.beginPath();
+      ctx.arc(cx, cy, rLens, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255,200,100,${arc.opacity})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Event horizon — pure black circle
+    const ehGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, bhR);
+    ehGrad.addColorStop(0.7, '#000000');
+    ehGrad.addColorStop(0.88, '#050200');
+    ehGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, bhR, 0, Math.PI * 2);
+    ctx.fillStyle = ehGrad;
+    ctx.fill();
+
+    // Hawking glow shimmer (very subtle blue rim)
+    const shimmer = 0.5 + 0.5 * Math.sin(t * 0.8);
+    const hwGrad = ctx.createRadialGradient(cx, cy, bhR * 0.92, cx, cy, bhR * 1.05);
+    hwGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    hwGrad.addColorStop(0.5, `rgba(80,160,255,${0.04 * shimmer})`);
+    hwGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, bhR * 1.05, 0, Math.PI * 2);
+    ctx.fillStyle = hwGrad;
+    ctx.fill();
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // Navigation
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const btns = document.querySelectorAll('.nav-btn');
+    btns.forEach(b => { if (b.textContent.toLowerCase().includes(id) || (id==='home' && b.textContent==='Home')) b.classList.add('active'); });
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
